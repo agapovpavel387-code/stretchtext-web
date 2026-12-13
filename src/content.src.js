@@ -284,7 +284,16 @@ function openBlockSegment(block) {
 
 function fillSegment(segment, text, level) {
   segment.addition.classList.remove('strx-pending');
-  segment.addition.textContent = text;
+  // The model answer and the sentence it grows are separate text nodes, so an
+  // answer that starts with a letter would otherwise come out as "table.It".
+  const before = segment.original.textContent || '';
+  const needsSpace =
+    segment.mode !== 'less' &&
+    before &&
+    !/\s$/.test(before) &&
+    text &&
+    !/^[\s,.;:!?…)\]}»"']/.test(text);
+  segment.addition.textContent = needsSpace ? ` ${text}` : text;
   segment.addition.dataset.level = String(level || 1);
   segment.addition.classList.add('strx-grown');
 }
